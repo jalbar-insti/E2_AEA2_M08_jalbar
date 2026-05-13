@@ -1,0 +1,44 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - ../app:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - lemp-staging
+
+  php:
+    build: ./php
+    volumes:
+      - ../app:/var/www/html
+      - ./.env:/var/www/html/config/.env
+    depends_on:
+      - db
+    networks:
+      - lemp-staging
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root_staging_password
+      MYSQL_DATABASE: portapapers
+      MYSQL_USER: copypaste_user
+      MYSQL_PASSWORD: staging_password_456
+    volumes:
+      - ../app/database/database.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_staging_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - lemp-staging
+
+networks:
+  lemp-staging:
+    driver: bridge
+
+volumes:
+  db_staging_data:
